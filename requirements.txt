@@ -1,0 +1,12 @@
+torch
+transformers
+accelerate
+faiss-cpu
+sentence-transformers
+python-docx
+openpyxl
+extract-msg
+pytesseract
+markdown
+textual
+requests
