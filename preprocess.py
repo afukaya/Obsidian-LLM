@@ -6,6 +6,17 @@ DATA_DIR = "data"
 INDEX_PATH = "index.faiss"
 
 def load_text(path):
+    """
+    Carrega e extrai o conteúdo de texto de um arquivo com base em sua extensão.
+    
+    Suporta arquivos .md, .docx, .xls, .xlsx, .msg e arquivos de imagem (.jpg, .png) via OCR.
+    
+    Args:
+        path (str): O caminho para o arquivo a ser carregado.
+        
+    Returns:
+        str: O conteúdo de texto extraído do arquivo.
+    """
     ext = os.path.splitext(path)[1].lower()
     if ext == ".md":
         return open(path, encoding="utf-8").read()
@@ -28,11 +39,27 @@ def load_text(path):
         return ""
 
 def chunk_text(text, size=512):
+    """
+    Divide um texto longo em pedaços (chunks) menores baseados no número de palavras.
+    
+    Args:
+        text (str): O texto completo a ser dividido.
+        size (int): O número máximo de palavras por pedaço. Padrão é 512.
+        
+    Yields:
+        str: Um pedaço do texto original.
+    """
     words = text.split()
     for i in range(0, len(words), size):
         yield " ".join(words[i:i+size])
 
 def main():
+    """
+    Função principal de pré-processamento.
+    
+    Inicializa o banco de dados, percorre a pasta de dados, extrai texto dos arquivos,
+    gera embeddings e atualiza o índice vetorial FAISS.
+    """
     init_db()
     model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
     embeddings = []

@@ -3,6 +3,12 @@ import hashlib, os, sqlite3
 DB_PATH = "files.db"
 
 def init_db():
+    """
+    Inicializa o banco de dados SQLite para rastreamento de arquivos.
+    
+    Cria a tabela 'files' se ela ainda não existir, armazenando o caminho,
+    o hash do conteúdo e a data de última modificação.
+    """
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute("""CREATE TABLE IF NOT EXISTS files (
@@ -14,6 +20,15 @@ def init_db():
     conn.close()
 
 def file_hash(path):
+    """
+    Calcula o hash SHA-256 de um arquivo para detectar alterações no conteúdo.
+    
+    Args:
+        path (str): O caminho do arquivo.
+        
+    Returns:
+        str: O hash hexadecimal resultante.
+    """
     h = hashlib.sha256()
     with open(path, "rb") as f:
         while chunk := f.read(8192):
@@ -21,6 +36,18 @@ def file_hash(path):
     return h.hexdigest()
 
 def needs_processing(path):
+    """
+    Verifica se um arquivo precisa ser reprocessado (se é novo ou foi alterado).
+    
+    Compara o hash atual e a data de modificação com os registros no banco de dados SQLite.
+    Se houver mudanças, atualiza o banco de dados e retorna True.
+    
+    Args:
+        path (str): O caminho do arquivo a ser verificado.
+        
+    Returns:
+        bool: True se o arquivo precisa de processamento, False caso contrário.
+    """
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     h = file_hash(path)
