@@ -15,3 +15,5 @@ langchain-ollama
 langchain-community
 chromadb
 python-dotenv
+defusedxml
+
